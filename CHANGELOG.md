@@ -2,6 +2,14 @@
 
 All notable changes are listed here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.9.3 - 2026-12-06 (pre-release)
+
+### Added
+- `latexColors.includeFiles`: glob patterns of the files LaTeX Colors works in, by default `*.tex`. A pattern without a slash matches the file name in any folder; untitled documents are always included.
+
+### Changed
+- Editorial marks no longer appear in Markdown and plain text unless their files are included (for example `*.md`).
+
 ## 0.9.2 - 2026-11-27 (pre-release)
 
 ### Changed

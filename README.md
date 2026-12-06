@@ -1,6 +1,6 @@
 # LaTeX Colors
 
-A VS Code extension that colors LaTeX source the way xcolor colors the PDF, and highlights editorial marks in LaTeX, Markdown and plain text.
+A VS Code extension that colors LaTeX source the way xcolor colors the PDF, fades markup that does not reach the PDF, and highlights editorial marks. It works in the files matched by `latexColors.includeFiles`, by default `*.tex`; add `*.md` or `*.txt` for editorial marks in Markdown or plain text.
 
 ## Colors
 
@@ -43,6 +43,7 @@ A `[[...]]` or `((...))` mark stays within one paragraph and ends at the first `
 <!-- settings -->
 | Setting | Default | |
 |---|---|---|
+| `latexColors.includeFiles` | `["*.tex"]` | Glob patterns of the files LaTeX Colors works in (colors, faded markup, editorial marks, the probe), matched against the file path; a pattern without a slash matches the file name in any folder. Add `*.md` for editorial marks in Markdown. Untitled documents are always included. |
 | `latexColors.colors.enabled` | `true` | Color LaTeX source as xcolor colors the PDF. |
 | `latexColors.muteMarkup.enabled` | `true` | Fade LaTeX markup that does not reach the PDF: command names, braces, optional arguments, and arguments that never print (labels, references, file names, sizes, color names, definitions). Text, math and colors keep their look. |
 | `latexColors.muteMarkup.opacity` | `0.5` | Opacity of faded markup. |

@@ -25,9 +25,9 @@ const show = async target => vscode.window.showTextDocument(await vscode.workspa
 const at = (spans, text) => spans.find(s => s.text === text);
 
 suite('LaTeX Colors in VS Code', () => {
-    suiteSetup(() => set('probe.enabled', false));
+    suiteSetup(async () => { await set('probe.enabled', false); await set('includeFiles', ['*.tex', '*.md']); }); // the .md fixtures too
     suiteTeardown(async () => {
-        for (const k of ['probe.enabled', 'marks.enabled', 'colors.enabled', 'marks.patterns', 'marks.languages']) await set(k, undefined);
+        for (const k of ['probe.enabled', 'marks.enabled', 'colors.enabled', 'marks.patterns', 'marks.languages', 'includeFiles']) await set(k, undefined);
         fs.rmSync(path.join(FIXTURES, '.vscode'), { recursive: true, force: true }); // written by the toggle commands
     });
 
@@ -216,5 +216,17 @@ suite('LaTeX Colors in VS Code', () => {
         const after = await vscode.commands.executeCommand('latexColors._stats');
         assert.strictEqual(after.resets, before.resets, JSON.stringify([before, after]));
         await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
+    });
+
+    test('latexColors.includeFiles limits the files decorated; by default only .tex files', async () => {
+        await show(path.join(FIXTURES, 'marks-markdown.md'));
+        assert.ok((await spansWhen(x => x.some(y => y.mark))).some(y => y.mark));
+        await set('includeFiles', undefined); // the default, *.tex
+        assert.deepStrictEqual(await spansWhen(x => x.length === 0), []);
+        await show(path.join(FIXTURES, 'textcolor-basic.tex'));
+        assert.ok((await spansWhen(x => x.length > 0)).length > 0);
+        await set('includeFiles', ['*.md']);
+        assert.deepStrictEqual(await spansWhen(x => x.length === 0), []);
+        await set('includeFiles', ['*.tex', '*.md']);
     });
 });

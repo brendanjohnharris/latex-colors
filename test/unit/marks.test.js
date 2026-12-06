@@ -71,3 +71,7 @@ test('placeholders followed by ~ } $ / \' stay separate (review 2, item 2)', () 
         '\\ref{fig:xxx} and Table~\\ref{tab:xxx}', "xxx/s and xxx'"])
         assert.deepStrictEqual(mk(t).map(m => m[1]), ['xxx', 'xxx'], t);
 });
+test('latexColors.includeFiles defaults to *.tex and is resource scoped', () => {
+    const p = pkg.contributes.configuration.properties['latexColors.includeFiles'];
+    assert.deepStrictEqual([p?.default, p?.scope], [['*.tex'], 'resource']);
+});

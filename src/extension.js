@@ -37,6 +37,10 @@ function typeFor(style) {
 }
 
 const isTex = doc => doc.languageId === 'latex' || doc.languageId === 'tex';
+// latexColors.includeFiles, through VS Code's glob matching on the path; a pattern without a slash matches the file
+// name in any folder. Untitled documents have no name to match and are included.
+const included = doc => doc.isUntitled || config(doc.uri).get('includeFiles', ['*.tex'])
+    .some(p => vscode.languages.match({ pattern: p.includes('/') ? p : `**/${p}` }, doc) > 0);
 const hasMarks = doc => config(doc.uri).get('marks.languages', []).includes(doc.languageId);
 const probedFor = (doc, cfg) => cfg.get('probe.enabled') ? probed.get(projects.get(doc.uri.toString())?.root ?? doc.uri.fsPath) : undefined;
 
@@ -64,9 +68,9 @@ function applyMutes(editor) {
 
 function refresh(editor) {
     if (!editor) return;
-    const doc = editor.document, key = doc.uri.toString(), cfg = config(doc.uri);
-    const withColors = isTex(doc) && cfg.get('colors.enabled'), withMarks = hasMarks(doc) && cfg.get('marks.enabled');
-    const withMutes = isTex(doc) && cfg.get('muteMarkup.enabled');
+    const doc = editor.document, key = doc.uri.toString(), cfg = config(doc.uri), inc = included(doc);
+    const withColors = inc && isTex(doc) && cfg.get('colors.enabled'), withMarks = inc && hasMarks(doc) && cfg.get('marks.enabled');
+    const withMutes = inc && isTex(doc) && cfg.get('muteMarkup.enabled');
     if (!withColors && !withMarks && !withMutes && !applied.has(key)) return;
     const text = doc.getText(), range = s => new vscode.Range(doc.positionAt(s.start), doc.positionAt(s.end));
     const raw = withColors ? spans(text, probedFor(doc, cfg), projects.get(key)?.prelude) : [], colors = flatten(raw);
@@ -94,7 +98,7 @@ function prune() {
 // the color shown, and whether the probe supplied it.
 function hover(doc, pos) {
     const cfg = config(doc.uri), at = doc.offsetAt(pos), text = doc.getText(), a = applied.get(doc.uri.toString());
-    if (!cfg.get('colors.enabled')) return;
+    if (!included(doc) || !cfg.get('colors.enabled')) return;
     const raw = a?.text === text ? a.raw : spans(text, probedFor(doc, cfg), projects.get(doc.uri.toString())?.prelude);
     const hit = raw.map((s, k) => ({ s, k })).filter(({ s }) => s.start <= at && at < s.end)
         .sort((x, y) => (x.s.end - x.s.start) - (y.s.end - y.s.start) || y.k - x.k)[0]?.s;
@@ -209,7 +213,7 @@ const resolveFor = serialize((_key, doc) => resolveProject(doc).catch(e => log(`
 
 // Resolve a document's project, then probe its root (a cached result applies at once).
 async function prepare(doc, probeAgain = true) {
-    if (!isTex(doc)) return;
+    if (!isTex(doc) || !included(doc)) return;
     await resolveFor(doc.uri.toString(), doc);
     const root = projects.get(doc.uri.toString())?.root;
     if (root && (probeAgain || !probed.has(root))) runProbeFor(root, root);

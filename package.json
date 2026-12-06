@@ -2,7 +2,7 @@
     "name": "latex-colors",
     "displayName": "LaTeX Colors",
     "description": "Colors LaTeX source the way xcolor colors the PDF, and highlights editorial marks in LaTeX, Markdown and plain text.",
-    "version": "0.9.2",
+    "version": "0.9.3",
     "publisher": "brendanjohnharris",
     "license": "MIT",
     "icon": "images/icon.png",
@@ -56,6 +56,17 @@
         "configuration": {
             "title": "LaTeX Colors",
             "properties": {
+                "latexColors.includeFiles": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "default": [
+                        "*.tex"
+                    ],
+                    "scope": "resource",
+                    "markdownDescription": "Glob patterns of the files LaTeX Colors works in (colors, faded markup, editorial marks, the probe), matched against the file path; a pattern without a slash matches the file name in any folder. Add `*.md` for editorial marks in Markdown. Untitled documents are always included."
+                },
                 "latexColors.colors.enabled": {
                     "type": "boolean",
                     "default": true,
